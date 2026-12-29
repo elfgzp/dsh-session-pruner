@@ -29,7 +29,8 @@ await mkdir(TEST_DIR, { recursive: true })
 // 用 shell 方式压缩：写明文 → zstd 压 → 删明文
 const plainPath = join(TEST_DIR, 'plain.jsonl')
 await writeFile(plainPath, lines.join('\n') + '\n')
-execFileSync('zstd', ['-q', '-f', plainPath, '-o', join(TEST_DIR, 'session.jsonl.zstd')])
+// 0.4.0 用 v4 日志名；同时保留旧名用例，确保两代都能识别。
+execFileSync('zstd', ['-q', '-f', plainPath, '-o', join(TEST_DIR, 'session.v4.jsonl.zstd')])
 await rm(plainPath)
 
 console.log('构造测试会话:', TEST_SID)

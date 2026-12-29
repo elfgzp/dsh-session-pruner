@@ -14,6 +14,9 @@
 | 自定义 client 设置卡片，注入 `settings.plugin.item` 槽、`settingsScope` 服务 | 槽与服务均已移除；client 侧改用 `ConfigForms` + `settings.section.view` Factory | 删除自定义卡片，client 只保留会话列表刷新与 dirty-flag 轮询 |
 | 配置经 `onChange` 回调热更新 | volatile 字段原地更新 | 读配置统一过 `plain()`；监听 `loader/volatile-update` 重排定时器；`ctx.settings.configure({ auto: true })` |
 | manifest `dsh.client.inject` 含 `@deepseek-ai/dsh-client-runtime` | 该包在 0.4.0 不存在 | 只保留 `@deepseek-ai/dsh-client-ui-settings` |
+| 硬编码日志名 `session.jsonl.zstd` | 0.4.0 为 `session.v4.jsonl.zstd` | `sessionLog()` 按代探测（v4 → 旧名 → 任意 `session.v*.jsonl.zstd`） |
+| `wsDomain.tables.get('workspaces')` | `Domain.table('workspaces')` | 优先 `table(name)`，兼容旧 `tables.get` |
+| `inject: ['timer', ...]` / `ctx.timer.*` | 服务名 `std:timer`，mixin 到 ctx | `std:timer` + `ctx.interval` / `ctx.setTimeout` |
 | 无 `engines.dsh` | 安装/激活按运行版本校验 | 声明 `^0.4.0-rc.1` |
 
 核心清理逻辑（事件驱动归档、容量保底、projcache 连带清理、fail-closed live 判定）未改动，
