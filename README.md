@@ -1,5 +1,36 @@
 # dsh-session-pruner
 
+> **本仓库是 [mrzhangkris/dsh-session-pruner](https://github.com/mrzhangkris/dsh-session-pruner) 的 fork，
+> 由 elfgzp 维护。** 目的：把上游 0.3.x 针对旧版 DSH 的设置面板实现迁移到
+> **DSH 0.4.0-rc.1**，方便后续自己做兼容性修复。上游 Apache-2.0，改动同协议。
+
+## Fork 与 0.4.0 兼容性变更（`0.4.0-fork.1`）
+
+上游依赖的 API 在 0.4.0 中已被移除，本 fork 做了如下替换：
+
+| 上游（0.3.x） | 0.4.0 现状 | 本 fork 做法 |
+|---|---|---|
+| `@deepseek-ai/dsh-settings` 的 `installSettingsSection` / `settingsNamespace` | 已不存在；`ctx.settings` 只剩 `configure`/`describe`/`update`/`replace`/`mutate` | 插件导出 `Config`（字段全部 `.volatile()`），由设置页自动投影生成表单 |
+| 自定义 client 设置卡片，注入 `settings.plugin.item` 槽、`settingsScope` 服务 | 槽与服务均已移除；client 侧改用 `ConfigForms` + `settings.section.view` Factory | 删除自定义卡片，client 只保留会话列表刷新与 dirty-flag 轮询 |
+| 配置经 `onChange` 回调热更新 | volatile 字段原地更新 | 读配置统一过 `plain()`；监听 `loader/volatile-update` 重排定时器；`ctx.settings.configure({ auto: true })` |
+| manifest `dsh.client.inject` 含 `@deepseek-ai/dsh-client-runtime` | 该包在 0.4.0 不存在 | 只保留 `@deepseek-ai/dsh-client-ui-settings` |
+| 无 `engines.dsh` | 安装/激活按运行版本校验 | 声明 `^0.4.0-rc.1` |
+
+核心清理逻辑（事件驱动归档、容量保底、projcache 连带清理、fail-closed live 判定）未改动，
+`npm test` 的 PoC 审计与 e2e 全部通过。
+
+**安装（自有 fork）**：
+
+```sh
+dsh plugin --profile desktop add github:elfgzp/dsh-session-pruner
+```
+
+或在 DSH 插件页用 **Add plugin** 添加 `github:elfgzp/dsh-session-pruner`。
+
+**同步上游**：`git fetch upstream && git merge upstream/main`，然后重新过一遍上表的 API 对照。
+
+---
+
 **DSH session lifecycle management plugin** — full-type session lifecycle management: one-shot subagents archived on completion, continuable subagents and main sessions archived when idle, a capacity cap, and projection-cache cleanup. Prevents session-library accumulation stalls at the source.
 
 > Every session type has a defined destination: finished one-shot subagents are archived automatically, idle continuable subagents / main sessions are archived, and overflow is recycled by priority. **Archive first (recoverable), delete after expiry** — the GUI syncs within 30s, fully panel-configured with hot reload.

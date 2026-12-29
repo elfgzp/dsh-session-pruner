@@ -1,6 +1,6 @@
 {
   "name": "dsh-session-pruner",
-  "version": "0.3.2",
+  "version": "0.4.0-fork.1",
   "scripts": {
     "test": "node test/poc-audit.js && node test/e2e.js"
   },
@@ -31,10 +31,13 @@
     "projcache"
   ],
   "license": "Apache-2.0",
-  "author": "mrzhangkris",
+  "author": "mrzhangkris; fork maintained by elfgzp",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mrzhangkris/dsh-session-pruner.git"
+    "url": "git+https://github.com/elfgzp/dsh-session-pruner.git"
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
   },
   "dsh": {
     "bundle": {
@@ -43,11 +46,9 @@
     "client": {
       "platform": "web",
       "inject": [
-        "@deepseek-ai/dsh-client-runtime",
-        "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-ui-settings"
       ]
     }
   },
-  "homepage": "https://github.com/mrzhangkris/dsh-session-pruner"
+  "homepage": "https://github.com/elfgzp/dsh-session-pruner"
 }
